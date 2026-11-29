@@ -1,3 +1,11 @@
+# Day 11 — Jenkins deploys to Kubernetes (Sun 29 Nov 2026): image is now my-app:day11
+# (app.py message changed to Day 11), so the rollout is visible on /.
+# Jenkins applies this file in its Deploy stage, then waits for the rollout:
+#   kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
+#   kubectl rollout status deployment/my-app
+# Load the day11 image into the cluster first if it is local:
+#   minikube image load my-app:day11        # Minikube
+#   kind load docker-image my-app:day11     # kind
 # Day 4 — Kubernetes, first deployment (Sun 22 Nov 2026)
 # Day 6 — rolling update (Tue 24 Nov 2026): image is now my-app:day6
 # (app.py message changed to Day 6), with an explicit rolling-update
@@ -67,7 +75,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: my-app:day6
+          image: my-app:day11
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000

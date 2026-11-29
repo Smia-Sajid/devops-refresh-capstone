@@ -11,7 +11,7 @@ pipeline {
 
         stage('Hello') {
             steps {
-                echo 'Hello from Jenkins - Day 10 pipeline is running!'
+                echo 'Hello from Jenkins - Day 11 pipeline is running!'
                 sh 'python3 --version || python --version'
             }
         }
@@ -32,35 +32,47 @@ pipeline {
 
         stage('Build Image') {
             steps {
-                echo 'Building: Docker image my-app:day10.'
-                sh 'docker build -t my-app:day10 .'
+                echo 'Building: Docker image my-app:day11.'
+                sh 'docker build -t my-app:day11 .'
             }
         }
 
         stage('Push Image') {
             steps {
-                echo 'Pushing: tagging the day10 image and pushing it to Docker Hub.'
+                echo 'Pushing: tagging the day11 image and pushing it to Docker Hub.'
                 withCredentials([usernamePassword(credentialsId: 'docker-hub', usernameVariable: 'DOCKER_HUB_USER', passwordVariable: 'DOCKER_HUB_PASS')]) {
                     sh '''
                         echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-                        docker tag my-app:day10 "$DOCKER_HUB_USER/my-app:day10"
-                        docker push "$DOCKER_HUB_USER/my-app:day10"
+                        docker tag my-app:day11 "$DOCKER_HUB_USER/my-app:day11"
+                        docker push "$DOCKER_HUB_USER/my-app:day11"
                         docker logout
                     '''
                 }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                echo 'Deploying: applying the Kubernetes YAML and rolling out my-app:day11.'
+                sh '''
+                    kubectl apply -f k8s/configmap.yaml -f k8s/secret.yaml
+                    kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
+                    kubectl rollout status deployment/my-app --timeout=120s
+                    kubectl get pods,svc
+                '''
             }
         }
     }
 
     post {
         always {
-            echo 'Day 10 pipeline finished.'
+            echo 'Day 11 pipeline finished.'
         }
         success {
-            echo 'Day 10 pipeline is green: build, tests and Docker Hub push passed.'
+            echo 'Day 11 pipeline is green: build, tests, Docker Hub push and Kubernetes deploy passed.'
         }
         failure {
-            echo 'Day 10 pipeline went red: check the Build, Test, Build Image or Push Image stage above.'
+            echo 'Day 11 pipeline went red: check the Build, Test, Build Image, Push Image or Deploy stage above.'
         }
     }
 }

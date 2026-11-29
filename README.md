@@ -541,6 +541,76 @@ not need it, so tomorrow's green dot can still go in.
 Done when: GitHub push → Jenkins → new `day10` image on
 Docker Hub, with no manual step.
 
+## Day 11 — Jenkins deploys to Kubernetes (Sun 29 Nov)
+
+Days 8–10 built the pipeline piece by piece. Day 11 joins it up
+end to end: a GitHub push → Jenkins builds + tests → Docker image
+pushed to Docker Hub → Jenkins deploys that image to Kubernetes,
+with no manual `kubectl` step.
+
+- `Jenkinsfile` — one new stage after Push Image: **Deploy to
+  Kubernetes**. It applies the ConfigMap + Secret first, then the
+  app Deployment + Service, then waits for the rollout
+  (`kubectl rollout status deployment/my-app --timeout=120s`)
+  and prints `kubectl get pods,svc`. If the rollout fails, the
+  build goes red — that is the point, the pipeline now proves
+  the deploy worked.
+- `k8s/deployment.yaml` — image is now `my-app:day11`, so the
+  rollout is the new version, not a re-apply of the old one.
+- `app.py` — only the `/` message changed, to
+  `Hello from Smi's Docker refresh - Day 11 is running!` That
+  is how you can see the deploy worked: open the app and the
+  Day 11 message is live.
+
+### 1. Before the first Day 11 build: kubectl + the image in the cluster
+
+Jenkins needs `kubectl` and a cluster it can reach. In a
+Codespace, Minikube is already in the setup file — start it
+once, then load the image so the cluster can find it (the
+Deployment uses the local `my-app:day11` image, same as Day 6):
+
+```bash
+minikube start
+minikube image load my-app:day11        # Minikube
+# or
+kind load docker-image my-app:day11     # kind
+```
+
+If Jenkins says `kubectl: not found`, install kubectl in the
+Jenkins container first — do not change the Jenkinsfile. If
+the pods sit at `ImagePullBackOff`, the image was not loaded
+into the cluster — run the load command above, then Build Now
+again.
+
+### 2. Check it
+
+The green build's console should show `Ran 3 tests ... OK`,
+then the image build, then `Pushed` for
+`<your-docker-hub-username>/my-app:day11`, then the rollout
+finishing (`deployment "my-app" successfully rolled out`).
+Then check the app itself:
+
+```bash
+kubectl get pods,svc
+curl http://my-app.local
+curl http://my-app.local/health
+```
+
+You should see the Day 11 message on `/`, and
+`"db": "postgres"` on `/health` if the Day 7 database is still
+up in the cluster. Take a screenshot of the green build and
+of the Day 11 message in the browser — that is your Day 13
+proof that one push now deploys end to end.
+
+If the deploy goes red, read the Deploy stage log first and
+write down what broke — that note is gold for interviews and
+for the Day 14 proposals. The usual fixes: `kubectl rollout
+undo deployment/my-app` rolls the cluster back to the last
+good version, then fix the cause and Build Now again.
+
+Done when: GitHub push → Jenkins → new `day11` image on
+Docker Hub → Kubernetes, end to end, with no manual step.
+
 ## Cloud route — run Docker + Jenkins without the laptop
 
 If the laptop battery is still dead, use GitHub Codespaces
@@ -646,6 +716,20 @@ route (e.g. Docker in a cloud VM) instead of losing the day to setup.
   create the `docker-hub` credential in Jenkins on your laptop
   (or cloud machine), run the job, and confirm the `day10` tag
   appears in Docker Hub.
+- Day 11: `test_app.py` was run here again — all 3 passed —
+  and the updated `Jenkinsfile` (same stages as Day 10, with
+  the image tag moved to `day11` and a new Deploy to
+  Kubernetes stage: `kubectl apply` for the ConfigMap, Secret,
+  Deployment and Service, then `kubectl rollout status
+  deployment/my-app --timeout=120s`), the updated
+  `k8s/deployment.yaml` (image `my-app:day11`) and the updated
+  `app.py` (Day 11 message on `/`) were checked here by
+  reading them back — the YAML parses, braces balanced, no
+  password or token in any file. Jenkins, Docker and kubectl
+  were **not** run here — there is no Docker or cluster on this
+  machine, so start Minikube (or kind) in the Codespace, load
+  the `day11` image into it, run the job, and confirm the Day
+  11 message is live on `/`.
 - `.devcontainer/devcontainer.json` (Python 3.12 base image,
   Docker-in-Docker + kubectl/Helm/Minikube features, ports
   8000/8080/30080, tests run on create) was checked here as
