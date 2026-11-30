@@ -392,7 +392,7 @@ it blank. Start from these, keep the ones that are true for you:
   scale like the app, and deleting the PVC deletes the data.
 - [ ] The Secret still holds the placeholder password — a real
   password must come from `kubectl create secret`, never from Git.
-- [ ] The app image is still local (`my-app:day6`) — the Day 3
+- [ ] The app image is still local (`my-app:day11`) — the Day 3
   Docker Hub push is what makes it pullable elsewhere.
 - [ ] Anything else that broke or felt unclear today: ___________
 
@@ -734,3 +734,33 @@ route (e.g. Docker in a cloud VM) instead of losing the day to setup.
   Docker-in-Docker + kubectl/Helm/Minikube features, ports
   8000/8080/30080, tests run on create) was checked here as
   valid JSON only — the Codespaces first run is still the test.
+
+## Day 12 — Capstone wiring (Mon 30 Nov)
+
+Clean-up day: one README, one working Jenkinsfile, Dockerfile,
+K8s YAML and Compose file, and a full clean run from scratch.
+
+Pipeline diagram:
+
+```mermaid
+flowchart LR
+    A[GitHub<br/>devops-refresh-capstone] --> B[Jenkins<br/>Jenkinsfile]
+    B --> C[Docker Hub<br/>my-app:day11]
+    C --> D[Kubernetes<br/>app + Postgres]
+    B --> D
+```
+
+Or as plain text if Mermaid does not render on the phone:
+
+GitHub → Jenkins (build + test) → Docker Hub (image) → Kubernetes (deploy)
+
+Clean run from scratch (in a Codespace, since the laptop is down):
+
+1. `git clone https://github.com/Smia-Sajid/devops-refresh-capstone.git`
+2. `python3 -m unittest -v` — expect 3 tests passing.
+3. `docker build -t my-app:day11 .` then `docker compose up` and check `/health`.
+4. `kubectl apply -f k8s/` then `kubectl get pods,svc,pvc,ingress`.
+5. Run the Jenkins job once and watch it go green end to end.
+
+Done when: a stranger can follow this README and reproduce the
+pipeline without anything that only worked on one machine.
