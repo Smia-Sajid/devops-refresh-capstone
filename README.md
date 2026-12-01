@@ -764,3 +764,39 @@ Clean run from scratch (in a Codespace, since the laptop is down):
 
 Done when: a stranger can follow this README and reproduce the
 pipeline without anything that only worked on one machine.
+
+## Day 13 — Polish the proof (Tue 1 Dec)
+
+One-line repo description (also set it as the GitHub repo About
+description on the website — Muse cannot set that from here):
+
+> Dockerize an app and set up Jenkins CI/CD to Kubernetes.
+
+Proof screenshots — what they are, and how to capture each one.
+None of these exists yet; add the image here as soon as it is taken,
+do not describe a run that has not happened.
+
+1. Jenkins green build — run the `devops-refresh-capstone` Pipeline
+   job once end to end, screenshot the green build + console output
+   showing the Build and Test stages passing.
+2. Docker Hub image — after the Day 10 Push Image stage runs,
+   screenshot the Docker Hub repo page showing `my-app:day11`.
+3. Kubernetes pods — `kubectl get pods,svc,pvc,ingress` showing
+   app (3 pods), db (1 pod), both Services, the PVC Bound, and
+   the Ingress; screenshot the terminal output.
+4. App in a browser — http://my-app.local showing the Day 13
+   message, and http://my-app.local/health showing `"db": "postgres"`.
+
+Upwork profile (Day 13 checklist item, done on the website, not in
+this repo): headline "Junior DevOps | Docker, Kubernetes & Jenkins
+CI/CD", certs (IBM / AWS / Google / Duke) and the 2-month UK
+internship listed, with a link to this repo.
+
+Done when: the repo + profile together answer "can you still do
+this after the gap?" — with real screenshots, not promises.
+
+Note: the image tag in `k8s/deployment.yaml` stays `my-app:day11` —
+no new image was built for Day 13, so nothing here claims a build
+that never ran. The screenshots are the first thing to do in the
+Codespace once dockerd is fixed (resume with `cat /tmp/dockerd.log`,
+or rebuild the Codespace so the devcontainer applies).
