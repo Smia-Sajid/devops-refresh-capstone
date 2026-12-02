@@ -800,3 +800,36 @@ no new image was built for Day 13, so nothing here claims a build
 that never ran. The screenshots are the first thing to do in the
 Codespace once dockerd is fixed (resume with `cat /tmp/dockerd.log`,
 or rebuild the Codespace so the devcontainer applies).
+
+## Day 14 — Finish + apply (Wed 2 Dec)
+
+Fourteen days, done. What this repo now is: a Python app in GitHub,
+a multi-stage Dockerfile + Compose (app + Postgres), Kubernetes YAML
+(Deployment, Service, Ingress, ConfigMap, Secret, Postgres with PVC),
+a Jenkinsfile that checks out, builds, tests, builds the image,
+pushes it to Docker Hub and deploys to Kubernetes, and a README a
+stranger can follow from scratch.
+
+The 14 days: Docker (Days 1–3) → Kubernetes (Days 4–7) → Jenkins
+(Days 8–11) → capstone wiring (Day 12) → polish the proof (Day 13)
+→ finish + apply (Day 14).
+
+Proof so far: Jenkinsfile + tests green locally (3 tests), pipeline
+diagram and clean-run checklist in Day 12, screenshot checklist in
+Day 13. Honest gaps, still open: the Jenkins green-build run, the
+Docker Hub image push and the Kubernetes run have not happened yet —
+the laptop is down and the Codespace Docker service never started.
+Those screenshots get added here when the runs happen; nothing in
+this repo claims a run that did not happen.
+
+Where to find me: portfolio at https://smia-sajid.github.io, weekly
+project repos alongside this capstone — aws-terraform-infrastructure
+(VPC, EC2, S3) and jenkins-cicd-node-todo (Node todo app + Jenkins).
+
+Next: 2 Upwork proposals for Docker / CI-CD work, chat-only where
+possible — the GitHub Actions job ($1,400 fixed, proposal starts
+with "apricot") and the Docker/FastAPI deployment job ($50 fixed for
+the deployment milestone only, not the full audit). A third job from
+the original shortlist is closed and another is already filled, so
+no proposal goes to a dead job. The weekly repo cadence continues
+after this plan ends — one new professional repo a week.
